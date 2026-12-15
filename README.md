@@ -4,9 +4,9 @@
 
 ![Страница встречи во время примера](docs/page.png)
 
-Запись экрана этого примера с настоящим агентом, без монтажа, 3 мин 45 с: [docs/skill-example.mp4](docs/skill-example.mp4)
+Запись экрана этого примера с настоящим агентом, без монтажа, 3 мин 45 с: [skill-example.mp4](https://konductor000.github.io/plusone-skill/docs/skill-example.mp4)
 
-Веб-версия без установки: https://meet.vibe-coding.trade — запись её экрана, 1 мин 43 с: [docs/web-example.mp4](docs/web-example.mp4)
+Веб-версия без установки: https://meet.vibe-coding.trade — запись её экрана, 1 мин 43 с: [web-example.mp4](https://konductor000.github.io/plusone-skill/docs/web-example.mp4)
 
 ## Установка
 
