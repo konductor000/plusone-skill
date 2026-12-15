@@ -4,6 +4,10 @@
 
 ![Страница встречи во время примера](docs/page.png)
 
+Запись экрана этого примера с настоящим агентом, без монтажа, 3 мин 45 с: [skill-example.mp4](https://meet.vibe-coding.trade/static/skill-example.mp4)
+
+Веб-версия без установки: https://meet.vibe-coding.trade
+
 ## Установка
 
 Для Claude Code:
