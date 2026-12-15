@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plus One · встреча</title>
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<main>
+  <header>
+    <div class="title"><b><img class="logo" src="/logo.svg" alt="">Plus One</b><span id="title"></span></div>
+    <div class="right"><span id="clock">00:00</span><button id="go" class="primary">Начать встречу</button></div>
+  </header>
+
+  <section class="audio">
+    <div class="ch" id="ch-me"><span class="name">Я</span><span class="meter"><i></i></span><span class="info" id="info-me">микрофон</span></div>
+    <div class="ch" id="ch-them"><span class="name">Собеседник</span><span class="meter"><i></i></span><span class="info" id="info-them">вкладка созвона</span>
+      <button id="pick" class="link">Выбрать вкладку</button></div>
+    <label class="room"><input type="checkbox" id="room"> встреча вживую, без созвона</label>
+  </section>
+
+  <div id="alert" class="alert" hidden><div id="alert-text"></div><button id="alert-btn" class="primary"></button></div>
+
+  <div class="agent"><span id="agent-dot" class="dot"></span><span id="agent-text">агент не на связи</span><span id="asr" class="muted"></span></div>
+
+  <section id="final" class="final" hidden></section>
+
+  <section id="feed" class="feed"></section>
+
+  <form id="ask" class="ask" autocomplete="off">
+    <input id="q" placeholder="Спросить агента" maxlength="2000">
+    <button id="send" type="submit" class="primary" disabled>Спросить</button>
+  </form>
+
+  <details id="tr" class="tr" open>
+    <summary>Расшифровка <span id="nlines" class="muted"></span></summary>
+    <div id="lines" class="lines"></div>
+  </details>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+Plus One
+Код этого репозитория — MIT (LICENSE). Вместе с ним лежат или скачиваются сторонние модели и пакеты со своими лицензиями.
+
+Модели в репозитории
+- models/silero_vad.onnx — Silero VAD 6.2.1, лицензия MIT (models/SILERO-LICENSE.txt).
+  https://github.com/snakers4/silero-vad
+- models/spk/3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx — CAM++ из 3D-Speaker, лицензия Apache-2.0.
+  ONNX-файл из открытого выпуска sherpa-onnx:
+  https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-recongition-models
+
+Модель, которую скачивает scripts/setup.sh
+- GigaAM v3 (e2e RNN-T) в формате ONNX, репозиторий istupakov/gigaam-v3-onnx на Hugging Face.
+  Лицензия в карточке модели — MIT; исходная модель ai-sage/GigaAM-v3 — тоже MIT.
+  https://huggingface.co/istupakov/gigaam-v3-onnx
+  https://huggingface.co/ai-sage/GigaAM-v3
+
+Шрифт и знак страницы
+- web/fonts/inter-*.woff2 — Inter, SIL Open Font License 1.1 (web/fonts/LICENSE-inter.txt). https://github.com/rsms/inter
+- web/logo.svg — знак Plus One, под лицензией этого репозитория.
+
+Пакеты Python, которые ставит scripts/setup.sh
+- onnx-asr — MIT
+- onnxruntime — MIT
+- sherpa-onnx — Apache-2.0
+- fastapi — MIT
+- uvicorn — BSD-3-Clause
+- numpy — BSD-3-Clause
+
+Пример examples/company — вымышленная компания: люди, задачи, цифры и письма придуманы.
