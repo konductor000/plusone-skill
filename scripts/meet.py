@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Команда `meet` скилла Plus One — мост между сессией Claude Code и локальным слушателем встречи.
 
-  meet up [--title T] [--no-open] [--new]          поднять слушатель, открыть страницу, прогреть распознавание
+  meet up [--title T] [--no-open] [--new]          поднять слушатель, открыть страницу в Chrome, прогреть распознавание
   meet wait [--wait 90]                              ждать событие: вопрос, просьбу вслух, пробел в знании, плановый просмотр, начало и конец
   meet answer N [--src ИСТОЧНИК] [--miss] [--seen] < текст    ответ на событие N на странице, затем ждать следующее;
                                                      на пробел: если после события участники ответили сами — ответ не показан,
                                                      команда печатает их реплики (промолчать — skip, всё равно ответить — --seen)
   meet skip N [--why ПРИЧИНА]                        промолчать на событие N, затем ждать следующее
+                                                     (answer и skip с --no-wait — не ждать следующее событие)
   meet note [--src ИСТОЧНИК] < текст                 подсказка на страницу без события
   meet ask ТЕКСТ                                     задать вопрос как со страницы (второй терминал, проверки)
   meet status                                        звук по каналам, распознавание, ожидающие события
@@ -15,8 +16,9 @@
   meet state                                         все события и ответы (после сжатия контекста)
   meet final < итог.md                               итог встречи в final.md, сводка вопросов в questions.md
   meet start [--room] | meet stop                    начать или закончить встречу без кнопки
-  meet play ФАЙЛ [--speed 1]                         проиграть записанную встречу в поднятый слушатель, реплика за репликой
-                                                     в темпе речи (пример без настоящей встречи: examples/scenes/)
+  meet play ФАЙЛ [--speed 1] [--stop 40]             проиграть записанную встречу в поднятый слушатель, реплика за репликой
+                                                     в темпе речи, и закончить её через 40 с после последней (0 — не заканчивать);
+                                                     пример без настоящей встречи: examples/scenes/
   meet feed ФАЙЛ [--speed 1] [--from N --to M]       то же без темпа речи: реплика приходит в момент своей отметки времени
   meet doctor                                        самопроверка: окружение, модели, порт, браузер
   meet url | meet down
@@ -50,11 +52,28 @@ def env_python():
     sys.exit(f'нет окружения с распознаванием. Поставь одной командой: {ROOT / "scripts" / "setup.sh"}')
 
 
+def open_cmd(url):
+    """Чем открыть страницу: звук вкладки созвона берётся только в Chrome и браузерах на Chromium,
+    поэтому сначала найденный такой браузер, иначе браузер по умолчанию с предупреждением. → (команда, предупреждение)"""
+    ch = chrome_path()
+    if sys.platform == 'darwin':
+        if ch: return ['open', '-a', ch, url], ''
+        return ['open', url], 'Chrome не найден, страница открыта в браузере по умолчанию: звук вкладки созвона там может не записаться'
+    if ch: return [ch, url], ''
+    return ['xdg-open', url], 'Chrome или Chromium не найден, страница открыта в браузере по умолчанию: звук вкладки созвона там может не записаться'
+
+
 def open_url(url):
-    """Открыть страницу в браузере по умолчанию (macOS — open, Linux — xdg-open)."""
-    for opener in (['open'] if sys.platform == 'darwin' else ['xdg-open']):
-        try: subprocess.run([*opener, url], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); return
-        except FileNotFoundError: pass
+    cmd, warn = open_cmd(url)
+    try: subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, start_new_session=True)
+    except FileNotFoundError: warn = f'не открыл страницу ({cmd[0]} не найден) — открой сам: {url}'
+    if warn: print(warn, flush=True)
+
+
+def log_tail(d, n=3):
+    try: lines = [l for l in (d / 'server.log').read_text(encoding='utf-8', errors='replace').splitlines() if l.strip()][-n:]
+    except Exception: lines = []
+    return 'последние строки журнала: ' + ' | '.join(lines) if lines else 'журнал пуст'
 
 
 def cur():
@@ -123,9 +142,14 @@ def cmd_up(a):
                             stdout=log, stderr=log, stdin=subprocess.DEVNULL, start_new_session=True)
     for _ in range(150):
         if ping(port): break
-        if proc.poll() is not None: sys.exit(f'слушатель не поднялся, см. {d / "server.log"}')
+        if proc.poll() is not None: sys.exit(f'слушатель не поднялся: {log_tail(d)}\nполный журнал: {d / "server.log"}; проверка — meet doctor')
         time.sleep(0.2)
-    else: sys.exit(f'слушатель не ответил за 30 с, см. {d / "server.log"}')
+    else:
+        proc.terminate()                                              # не оставлять слушатель висеть на порту
+        try: proc.wait(5)
+        except subprocess.TimeoutExpired: proc.kill()
+        sys.exit(f'слушатель не ответил за 30 с и остановлен. Частая причина — команды агента идут в песочнице без доступа '
+                 f'к localhost или к кэшу моделей. {log_tail(d)}\nполный журнал: {d / "server.log"}; проверка — meet doctor')
     CUR.write_text(json.dumps({'port': port, 'pid': proc.pid, 'dir': str(d)}))
     url = f'http://localhost:{port}'
     if not a.no_open: open_url(url)
@@ -327,9 +351,14 @@ def cmd_play(a):
         x = call('/api/line', {'spk': r['spk'], 'x': r['x'], 't': max(0.0, st['elapsed'] - d), 'd': d})
         if not x.get('ok'): sys.exit('не принято: ' + x.get('error', ''))
         print(f"[{x['line']['c'][3:]}] {r['spk'] + ': ' if r['spk'] else ''}{r['x']}", flush=True)
+    print(f'проиграно реплик: {len(rows)}', flush=True)
     if a.stop:
-        time.sleep(a.stop); call('/api/control', {'action': 'stop'}); print('встреча закончена')
-    print(f'проиграно реплик: {len(rows)}')
+        print(f'встреча закончится сама через {a.stop:g} с, агент напишет итог (раньше — meet stop или кнопка «Закончить»)', flush=True)
+        end = time.time() + a.stop
+        while time.time() < end:
+            time.sleep(1)
+            if call('/api/state')['status'] != 'live': print('встречу уже закончили'); return
+        call('/api/control', {'action': 'stop'}); print('встреча закончена')
 
 
 def chrome_path():
@@ -424,7 +453,8 @@ def main():
     p = sp.add_parser('feed'); p.add_argument('file'); p.add_argument('--speed', type=float, default=1); p.add_argument('--from', dest='start', type=int, default=0)
     p.add_argument('--to', type=int, default=None); p.set_defaults(f=cmd_feed)
     p = sp.add_parser('play'); p.add_argument('file'); p.add_argument('--speed', type=float, default=1)
-    p.add_argument('--stop', type=float, default=0, help='закончить встречу через столько секунд после последней реплики'); p.set_defaults(f=cmd_play)
+    p.add_argument('--stop', type=float, default=40, help='закончить встречу через столько секунд после последней реплики (0 — не заканчивать)')
+    p.set_defaults(f=cmd_play)
     sp.add_parser('doctor').set_defaults(f=cmd_doctor)
     sp.add_parser('url').set_defaults(f=lambda a: print(base().replace('127.0.0.1', 'localhost')))
     sp.add_parser('down').set_defaults(f=cmd_down)
