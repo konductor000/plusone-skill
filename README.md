@@ -8,7 +8,7 @@
 
 Веб-версия без установки: https://meet-ru.vibe-coding.trade:4443 (из России открывается без VPN; запасной адрес через Cloudflare — https://meet.vibe-coding.trade) — запись её экрана, 1 мин 43 с: [web-example.mp4](https://konductor000.github.io/plusone-skill/docs/web-example.mp4)
 
-Живая встреча на веб-версии с голосом (синтезированная речь, настоящее распознавание): вопрос вслух — ответ из прошлых встреч — итог, 1 мин 19 с: [voice-example.mp4](https://konductor000.github.io/plusone-skill/docs/voice-example.mp4)
+Живая встреча на веб-версии, 1 мин 32 с: два вопроса вслух без ответа — помощник находит ответы в прошлых встречах, на вопросы, где ответили сами, молчит, в конце итог. Голоса синтезированные, распознавание настоящее: [demo-live.mp4](https://konductor000.github.io/plusone-skill/docs/demo-live.mp4)
 
 Проверка веб-версии на 24 сценах — реплики, эталон, ответы помощника в двух проходах: [eval.html](https://konductor000.github.io/plusone-skill/docs/eval.html)
 
