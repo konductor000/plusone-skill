@@ -8,6 +8,8 @@
 
 Веб-версия без установки: https://meet-ru.vibe-coding.trade:4443 (из России открывается без VPN; запасной адрес через Cloudflare — https://meet.vibe-coding.trade) — запись её экрана, 1 мин 43 с: [web-example.mp4](https://konductor000.github.io/plusone-skill/docs/web-example.mp4)
 
+Проверка веб-версии на 24 сценах — реплики, эталон, ответы помощника в двух проходах: [eval.html](https://konductor000.github.io/plusone-skill/docs/eval.html)
+
 ## Установка
 
 Для Claude Code:
